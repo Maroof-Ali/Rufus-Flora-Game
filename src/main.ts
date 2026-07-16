@@ -895,7 +895,7 @@ function updateAI(delta: number) {
     pickAIDirection();
   }
 
-  tempVec.copy(aiDirection).multiplyScalar(3.2 * delta);
+  tempVec.copy(aiDirection).multiplyScalar(9.6 * delta);
   const original = opponent.position.clone();
   opponent.position.x = clamp(opponent.position.x + tempVec.x, -29, 29);
   opponent.position.z = clamp(opponent.position.z + tempVec.z, -29, 29);
