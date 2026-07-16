@@ -188,8 +188,8 @@ input {
 
 .reticle {
   position: fixed;
-  top: 46%;
-  left: 50%;
+  top: 49%;
+  left: 46%;
   z-index: 2;
   width: 18px;
   height: 18px;

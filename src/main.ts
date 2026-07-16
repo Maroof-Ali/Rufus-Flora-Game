@@ -94,6 +94,9 @@ const scoreLabel = document.querySelector<HTMLDivElement>("#scoreLabel")!;
 const endTitle = document.querySelector<HTMLHeadingElement>("#endTitle")!;
 const endCopy = document.querySelector<HTMLParagraphElement>("#endCopy")!;
 
+const RETICLE_LEFT_PERCENT = 46;
+const RETICLE_TOP_PERCENT = 49;
+const THROW_AIM_DISTANCE = 70;
 const keys = new Set<string>();
 const obstacles: Obstacle[] = [];
 const projectiles: Projectile[] = [];
@@ -107,6 +110,10 @@ const playerBounds = new THREE.Box3();
 const opponentBounds = new THREE.Box3();
 const tempBox = new THREE.Box3();
 const tempVec = new THREE.Vector3();
+const reticleRaycaster = new THREE.Raycaster();
+
+reticle.style.left = `${RETICLE_LEFT_PERCENT}%`;
+reticle.style.top = `${RETICLE_TOP_PERCENT}%`;
 
 let player: THREE.Group;
 let opponent: THREE.Group;
@@ -787,10 +794,11 @@ function throwHeart() {
   }
 
   const heart = createHeartMesh(0.2, 0xff4f78);
-  const aimDirection = getAimDirection();
-  const side = getCameraSide().multiplyScalar(0.35);
+  const aimDirection = getReticleAimDirection();
+  const cameraSide = getCameraSide();
+  const side = cameraSide.clone().multiplyScalar(0.35);
   const origin = player.position.clone().add(new THREE.Vector3(0, 2.35, 0)).add(side).add(aimDirection.clone().multiplyScalar(0.7));
-  const aimPoint = player.position.clone().add(new THREE.Vector3(0, 2.62, 0)).add(aimDirection.clone().multiplyScalar(30));
+  const aimPoint = getReticleAimPoint(aimDirection);
   const direction = aimPoint.sub(origin).normalize();
   heart.position.copy(origin);
   heart.rotation.y = yaw;
@@ -810,6 +818,23 @@ function getAimDirection() {
     Math.cos(yaw) * Math.cos(pitch),
   );
   return direction.normalize();
+}
+
+function getReticleAimDirection() {
+  const x = (RETICLE_LEFT_PERCENT / 100) * 2 - 1;
+  const y = -(RETICLE_TOP_PERCENT / 100) * 2 + 1;
+  return new THREE.Vector3(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
+}
+
+function getReticleAimPoint(direction: THREE.Vector3) {
+  reticleRaycaster.set(camera.position, direction);
+  const hits = reticleRaycaster.intersectObject(opponent, true);
+
+  if (hits.length > 0) {
+    return hits[0].point.clone();
+  }
+
+  return camera.position.clone().add(direction.clone().multiplyScalar(THROW_AIM_DISTANCE));
 }
 
 function getCameraSide() {
